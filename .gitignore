@@ -1,0 +1,15 @@
+# Cloudflare / Wrangler local dev & secrets
+.wrangler/
+.dev.vars
+.env
+.env.*
+
+# Node / Python caches
+node_modules/
+__pycache__/
+*.pyc
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log

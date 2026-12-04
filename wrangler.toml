@@ -1,0 +1,10 @@
+# Cloudflare Pages + D1 部署配置模板
+name = "network-handbook-study"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "."
+
+# 在 Cloudflare 创建 D1 数据库后，将下方的 database_id 替换为实际生成的 UUID
+[[d1_databases]]
+binding = "DB"
+database_name = "network_handbook_db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

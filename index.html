@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>计算机网络零基础学习手册 · 408 全量真题交互学习平台</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- KaTeX LaTeX 数学公式支持 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Marked Markdown 解析器 -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
+
+  <!-- Mermaid 流程图支持 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- 顶部全局导航栏 -->
+  <header class="top-header">
+    <div class="header-left">
+      <button class="mobile-menu-btn" id="btn-mobile-sidebar" title="展开/收起目录" aria-label="目录">☰</button>
+      <div class="brand" id="btn-brand-home" role="button" tabindex="0">
+        <span class="brand-logo">🌐</span>
+        <div class="brand-info">
+          <div class="brand-title">计算机网络学习手册</div>
+          <div class="brand-sub">408 统考 2009–2026 全量 144 题</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="top-nav" aria-label="主导航">
+      <button class="nav-tab active" data-route="home" id="nav-home">🏠 学习总览</button>
+      <button class="nav-tab" data-route="study" id="nav-study">📖 知识点学习</button>
+      <button class="nav-tab" data-route="practice" id="nav-practice">✍️ 真题刷题</button>
+      <button class="nav-tab" data-route="mistakes" id="nav-mistakes">
+        📕 错题本 <span class="badge-count" id="nav-mistake-badge">0</span>
+      </button>
+      <button class="nav-tab" data-route="reference" id="nav-reference">📚 速查手册</button>
+    </nav>
+
+    <div class="header-right">
+      <button class="sync-pill" id="btn-open-sync" title="云端存档与多设备同步 (Cloudflare D1 / GitHub Gist)">
+        <span class="sync-dot" id="header-sync-dot"></span>
+        <span id="header-sync-text">云同步</span>
+      </button>
+      <button class="icon-action-btn" id="btn-toggle-theme" title="切换深色/浅色模式">☀️</button>
+    </div>
+  </header>
+
+  <!-- Toast 轻提示容器 -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- 主视口 -->
+  <main class="main-container">
+
+    <!-- ==================== 视图 1：首页学习总览 ==================== -->
+    <section class="app-view active" id="view-home">
+      <div class="home-hero card">
+        <div class="hero-main">
+          <div class="hero-kicker">408 考研计算机网络零基础体系</div>
+          <h1 class="hero-title">课程学习总览：计算机网络</h1>
+          <p class="hero-subtitle">严格遵循《计网学习路线》与全量学习手册：先读懂核心原理、图解与公式，再一页一题完成对应历年真题；全键盘极速答题，双模云端存档记录每节与每题轨迹。</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btn-resume-study">▶ 继续上次学习</button>
+            <button class="btn btn-secondary" id="btn-home-mistakes">📕 进入错题本 (<span id="hero-uncorrected-count">0</span> 题待订正)</button>
+            <button class="btn btn-secondary" id="btn-home-sync">☁️ 配置云端存档</button>
+          </div>
+        </div>
+        <div class="hero-progress-ring-box">
+          <div class="overall-progress-label">整体课程掌握度</div>
+          <div class="overall-progress-value" id="home-overall-pct">0%</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="home-overall-bar" style="width: 0%"></div>
+          </div>
+          <div class="overall-progress-sub" id="home-overall-sub">知识点 0/51 节 · 真题 0/144 题</div>
+        </div>
+      </div>
+
+      <!-- 核心统计指标卡片 -->
+      <div class="stats-grid" id="home-stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">总章节 / 已完成章节</div>
+          <div class="stat-value"><span id="stat-chapters-done">0</span> <small>/ <span id="stat-chapters-total">10</span></small></div>
+          <div class="stat-foot" id="stat-sections-detail">知识小节已完成 0 / 51 节</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">总真题 / 已完成题目</div>
+          <div class="stat-value"><span id="stat-q-done">0</span> <small>/ <span id="stat-q-total">144</span></small></div>
+          <div class="stat-foot" id="stat-q-remaining">剩余未作答 144 题</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="stat-label">当前做题正确率</div>
+          <div class="stat-value" id="stat-accuracy">0%</div>
+          <div class="stat-foot" id="stat-accuracy-detail">答对 0 题 · 答错 0 题（仅统计已提交）</div>
+        </div>
+        <div class="stat-card accent-red">
+          <div class="stat-label">历史错题 / 尚未订正</div>
+          <div class="stat-value"><span id="stat-ever-wrong">0</span> <small>/ <span id="stat-still-wrong">0</span> 待订正</small></div>
+          <div class="stat-foot">曾经做错会永久标记，便于复习巩固</div>
+        </div>
+      </div>
+
+      <!-- 章节列表总览 -->
+      <div class="section-header-row">
+        <h2>📚 课程章节与真题模块（共 10 章）</h2>
+        <div class="section-header-hint">点击任意章节进入“先学知识点，再练本节真题”</div>
+      </div>
+      <div class="chapters-grid" id="home-chapters-grid">
+        <!-- 由 app.js 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：知识点学习页 ==================== -->
+    <section class="app-view" id="view-study">
+      <div class="study-layout">
+        <!-- 左侧目录与章节导航 -->
+        <aside class="study-sidebar" id="study-sidebar">
+          <div class="sidebar-header">
+            <span>📑 章节与知识点导航</span>
+            <button class="sidebar-close-btn" id="btn-close-study-sidebar">✕</button>
+          </div>
+          <div class="sidebar-chapter-select">
+            <label for="study-chapter-dropdown">切换章节：</label>
+            <select id="study-chapter-dropdown"></select>
+          </div>
+          <div class="sidebar-sections-list" id="study-sidebar-sections">
+            <!-- 动态生成本章节小节目录及完成标记 -->
+          </div>
+          <div class="sidebar-footer" id="study-sidebar-footer">
+            <!-- 快捷进入本章真题 -->
+          </div>
+        </aside>
+
+        <!-- 中间知识点正文区域 -->
+        <div class="study-content-wrap">
+          <!-- 顶部状态与进度条 -->
+          <div class="study-top-bar card">
+            <div class="study-top-left">
+              <div class="study-breadcrumb" id="study-breadcrumb">第 01 部分</div>
+              <h1 class="study-chapter-title" id="study-chapter-title">加载中...</h1>
+            </div>
+            <div class="study-top-controls">
+              <div class="study-progress-pill" id="study-chapter-progress-pill">本节进度：0/0 已完成</div>
+              <button class="btn btn-outline btn-sm" id="btn-toggle-chapter-done">✓ 标记本章已完成</button>
+              <button class="btn btn-primary btn-sm" id="btn-go-chapter-practice">✍️ 开始本章真题练习</button>
+            </div>
+          </div>
+
+          <!-- 章节导读 -->
+          <article class="markdown-body card study-intro-card" id="study-intro-body"></article>
+
+          <!-- 各知识点小节卡片列表 -->
+          <div class="study-sections-container" id="study-sections-container">
+            <!-- 动态注入每节正文（支持标题折叠、LaTeX、Mermaid、完成标记、直接练本节题） -->
+          </div>
+
+          <!-- 章节跨章说明（如第 01 部分交叉引用说明） -->
+          <div class="markdown-body card" id="study-footer-note" style="display:none;"></div>
+
+          <!-- 底部章节导航 -->
+          <div class="study-bottom-nav card">
+            <button class="btn btn-secondary" id="btn-study-prev-ch">⬅️ 上一章</button>
+            <button class="btn btn-primary" id="btn-study-bottom-practice">🚀 练习本章全部真题</button>
+            <button class="btn btn-secondary" id="btn-study-next-ch">下一章 ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：一页一题真题练习页 ==================== -->
+    <section class="app-view" id="view-practice">
+      <!-- 顶部练习上下文栏 -->
+      <div class="practice-top-bar card">
+        <div class="practice-context">
+          <span class="context-pill" id="prac-mode-badge">第 01 部分 · 全部真题</span>
+          <span class="context-meta" id="prac-q-meta">2009 年第 33 题 · ID: 2009-33</span>
+        </div>
+        <div class="practice-top-actions">
+          <span class="context-progress" id="prac-index-text">第 1 / 18 题</span>
+          <button class="btn btn-outline btn-sm" id="btn-back-to-study">📖 返回知识点</button>
+          <button class="btn btn-outline btn-sm mobile-only" id="btn-toggle-mobile-sheet">📋 答题卡</button>
+        </div>
+      </div>
+
+      <div class="practice-layout">
+        <!-- 主答题区（一页只显示一道题） -->
+        <div class="practice-main">
+          <div class="question-card card" id="practice-question-card" tabindex="-1">
+            <!-- 题头信息 -->
+            <div class="q-header-row">
+              <div class="q-badges" id="prac-q-badges">
+                <!-- 年份题号、考点、历史错题标记 -->
+              </div>
+              <div class="q-header-tools">
+                <span class="q-attempt-meta" id="prac-attempt-meta"></span>
+                <button class="btn-icon-star" id="btn-prac-star" title="收藏此题">☆ 收藏</button>
+              </div>
+            </div>
+
+            <!-- 题干 -->
+            <div class="q-stem markdown-body" id="prac-q-stem"></div>
+
+            <!-- A/B/C/D 选项区 -->
+            <div class="q-options" id="prac-q-options" role="radiogroup" aria-label="选择题选项">
+              <!-- 动态生成 A/B/C/D 选项 -->
+            </div>
+
+            <!-- 答题操作栏 -->
+            <div class="q-action-row">
+              <div class="q-action-left">
+                <button class="btn btn-secondary" id="btn-prac-prev">⬅️ 上一题</button>
+                <button class="btn btn-outline" id="btn-prac-redo" style="display:none;" title="清空本次显示状态以便重做，但保留历史错题记录">🔄 重新作答</button>
+              </div>
+              <div class="q-action-right">
+                <button class="btn btn-primary" id="btn-prac-submit">✅ 提交答案 (Enter)</button>
+                <button class="btn btn-primary" id="btn-prac-next-enter" style="display:none;">下一题 (Enter) ➡️</button>
+                <button class="btn btn-secondary" id="btn-prac-next">下一题 ➡️</button>
+              </div>
+            </div>
+
+            <!-- 键盘快捷键提示 -->
+            <div class="keyboard-hints">
+              <span>⌨️ 键盘极速操作：</span>
+              <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> 选答案 ·
+              <kbd>Enter</kbd> 提交 / 再次 <kbd>Enter</kbd> 自动下一题 ·
+              <kbd>←</kbd><kbd>→</kbd> 切换上下题
+            </div>
+
+            <!-- 提交后即时反馈横幅 -->
+            <div class="q-feedback" id="prac-q-feedback" style="display:none;"></div>
+
+            <!-- 提交后自动展开的答案与详细解析 -->
+            <div class="q-explanation" id="prac-q-explanation" style="display:none;">
+              <div class="explanation-header">💡 标准答案与真题详细解析</div>
+              <div class="explanation-body markdown-body" id="prac-q-explanation-body"></div>
+            </div>
+
+            <!-- 个人笔记区 -->
+            <div class="q-notes-box">
+              <label for="prac-q-note" class="notes-label">📝 我的本题笔记（自动保存 · 支持云端同步，输入时不触发答题快捷键）</label>
+              <textarea id="prac-q-note" class="notes-textarea" rows="2" placeholder="记下易错点、推导过程或助记口诀..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧独立答题卡（桌面固定，窄屏可折叠/弹出） -->
+        <aside class="answer-sheet card" id="practice-answer-sheet">
+          <div class="sheet-header">
+            <div class="sheet-title">📋 本模块答题卡</div>
+            <button class="sheet-close-btn mobile-only" id="btn-close-mobile-sheet">✕</button>
+          </div>
+
+          <!-- 实时统计区 -->
+          <div class="sheet-stats-grid">
+            <div class="s-stat">
+              <div class="s-val" id="sheet-stat-total">0</div>
+              <div class="s-lbl">总题数</div>
+            </div>
+            <div class="s-stat">
+              <div class="s-val" id="sheet-stat-done">0</div>
+              <div class="s-lbl">已完成</div>
+            </div>
+            <div class="s-stat is-green">
+              <div class="s-val" id="sheet-stat-correct">0</div>
+              <div class="s-lbl">答对</div>
+            </div>
+            <div class="s-stat is-red">
+              <div class="s-val" id="sheet-stat-wrong">0</div>
+              <div class="s-lbl">答错</div>
+            </div>
+            <div class="s-stat is-gray">
+              <div class="s-val" id="sheet-stat-unanswered">0</div>
+              <div class="s-lbl">未完成</div>
+            </div>
+            <div class="s-stat is-accent">
+              <div class="s-val" id="sheet-stat-accuracy">0%</div>
+              <div class="s-lbl">正确率</div>
+            </div>
+          </div>
+
+          <!-- 图例说明 -->
+          <div class="sheet-legend">
+            <span><i class="dot dot-gray"></i>未完成</span>
+            <span><i class="dot dot-green"></i>答对</span>
+            <span><i class="dot dot-red"></i>答错</span>
+            <span><i class="dot dot-current"></i>当前</span>
+            <span><i class="dot dot-ever-wrong"></i>曾错</span>
+          </div>
+
+          <!-- 答题卡网格 -->
+          <div class="sheet-grid" id="sheet-grid">
+            <!-- 动态注入 1..N 题号 -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 4：错题管理中心 ==================== -->
+    <section class="app-view" id="view-mistakes">
+      <div class="mistakes-header card">
+        <div>
+          <h1>📕 错题管理与专项订正</h1>
+          <p>自动收录所有曾经答错的题目（即使之后重新答对，也会保留「曾经答错」标记，方便考前二刷重点查漏补缺）。</p>
+        </div>
+        <div class="mistakes-header-actions">
+          <button class="btn btn-primary" id="btn-practice-uncorrected">🔥 只练习未订正错题 (<span id="mistakes-uncorrected-num">0</span>)</button>
+          <button class="btn btn-secondary" id="btn-practice-all-mistakes">🔁 练习全部历史错题 (<span id="mistakes-all-num">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- 筛选栏 -->
+      <div class="mistakes-toolbar card">
+        <div class="filter-pills">
+          <button class="pill-btn active" data-mfilter="uncorrected" id="mfilter-uncorrected">尚未订正</button>
+          <button class="pill-btn" data-mfilter="all" id="mfilter-all">全部历史错题（含已订正）</button>
+          <button class="pill-btn" data-mfilter="corrected" id="mfilter-corrected">已订正但曾答错</button>
+        </div>
+        <div class="filter-right">
+          <select id="mistakes-chapter-select" class="select-input">
+            <option value="all">全部章节</option>
+          </select>
+          <input type="search" id="mistakes-search-input" class="text-input" placeholder="搜索题号或关键词..." />
+        </div>
+      </div>
+
+      <!-- 错题列表 -->
+      <div class="mistakes-list" id="mistakes-list-container">
+        <!-- 动态渲染错题卡片 -->
+      </div>
+    </section>
+
+    <!-- ==================== 视图 5：速查手册（公式/对比/术语/审计） ==================== -->
+    <section class="app-view" id="view-reference">
+      <div class="ref-layout">
+        <aside class="ref-sidebar card">
+          <div class="sidebar-header">📚 速查与审计附录</div>
+          <div class="ref-nav-list" id="ref-nav-list">
+            <!-- 动态注入 ch11-ch14 -->
+          </div>
+        </aside>
+        <div class="ref-content card">
+          <div class="ref-toolbar">
+            <h1 id="ref-title">速查手册</h1>
+            <input type="search" id="ref-search-input" class="text-input" placeholder="在当前速查页中搜索关键词（如：香农、CSMA、2019-38）..." />
+          </div>
+          <article class="markdown-body" id="ref-markdown-body"></article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>📚 计算机网络零基础学习手册 · 仅用于个人学习与交流分享</span>
+    <span>·</span>
+    <span>题目配图及部分真题解析致谢开源项目 <a href="https://github.com/SolitaryJune/408-zhenti" target="_blank" rel="noopener">SolitaryJune/408-zhenti</a>（<a href="https://solitaryjune.github.io/408-zhenti/" target="_blank" rel="noopener">在线站点</a>）</span>
+    <span>·</span>
+    <span>如有侵权请联系作者处理/删除</span>
+  </footer>
+
+  <!-- ==================== 模态框：云端存档与同步中心 ==================== -->
+  <div class="modal-backdrop" id="modal-sync" aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+      <div class="modal-head">
+        <h2 id="sync-modal-title">☁️ 云端存档与跨设备同步中心</h2>
+        <button class="modal-close" id="btn-close-sync" aria-label="关闭">✕</button>
+      </div>
+
+      <!-- 模式切换标签 -->
+      <div class="sync-tabs">
+        <button class="sync-tab active" data-synctab="gist" id="tab-sync-gist">🐙 GitHub Gist (GIS) 云存档</button>
+        <button class="sync-tab" data-synctab="d1" id="tab-sync-d1">⚡ Cloudflare D1 账号同步</button>
+        <button class="sync-tab" data-synctab="local" id="tab-sync-local">💾 本地备份与数据维护</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 全局同步状态横幅 -->
+        <div class="sync-banner" id="sync-status-banner"></div>
+
+        <!-- 面板 1：GitHub Gist (GIS) -->
+        <div class="sync-panel active" id="panel-sync-gist">
+          <p class="sync-desc">
+            <b>零后端服务器即可跨电脑/手机云端存档！</b>您的每个小节完成状态、每道题最近答案/正误、答题次数、历史错题标记与笔记将加密保存至您的私有 GitHub Gist。Token 仅存于当前浏览器，绝不硬编码在源码中。
+          </p>
+          <div class="form-group">
+            <label for="gist-token-input">GitHub Personal Access Token (PAT，需勾选 <code>gist</code> 权限)</label>
+            <input type="password" id="gist-token-input" class="text-input full" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+            <small class="form-help">
+              <a href="https://github.com/settings/tokens/new?scopes=gist&description=Network_Handbook_Cloud_Sync" target="_blank" rel="noopener">👉 点击前往 GitHub 快速创建仅含 gist 权限的 Token</a>
+            </small>
+          </div>
+          <div class="form-group">
+            <label for="gist-id-input">Gist ID（首次上传可留空自动生成；第二台设备填入此 ID 即可拉取）</label>
+            <input type="text" id="gist-id-input" class="text-input full" placeholder="留空自动创建私有 Gist，或粘贴已有 Gist ID" />
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="gist-auto-sync" />
+            <label for="gist-auto-sync">开启无感自动同步（每次标记小节完成、提交题目或修改笔记后自动防抖上传）</label>
+          </div>
+          <div class="sync-btn-row">
+            <button class="btn btn-primary" id="btn-gist-push">☁️ 上传 / 合并到 Gist</button>
+            <button class="btn btn-secondary" id="btn-gist-pull">📥 从 Gist 拉取并合并</button>
+          </div>
+        </div>
+
+        <!-- 面板 2：Cloudflare D1 账号同步 -->
+        <div class="sync-panel" id="panel-sync-d1">
+          <div id="d1-availability-notice" class="d1-notice"></div>
+
+          <!-- 未登录表单 -->
+          <div id="d1-auth-form">
+            <p class="sync-desc">
+              当部署到 <b>Cloudflare Pages + D1 数据库</b> 后，可使用独立账号密码登录，后端采用 PBKDF2 盐值哈希加密与用户级数据隔离，实现全端无缝漫游。
+            </p>
+            <div class="form-group">
+              <label for="d1-username">用户名（3~24位字母、数字或下划线）</label>
+              <input type="text" id="d1-username" class="text-input full" placeholder="输入用户名" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="d1-password">密码（至少 6 位）</label>
+              <input type="password" id="d1-password" class="text-input full" placeholder="输入密码" autocomplete="current-password" />
+            </div>
+            <div class="sync-btn-row">
+              <button class="btn btn-primary" id="btn-d1-login">🔑 登录账号并同步</button>
+              <button class="btn btn-secondary" id="btn-d1-register">✨ 注册新账号</button>
+            </div>
+          </div>
+
+          <!-- 已登录状态 -->
+          <div id="d1-logged-in-box" style="display:none;">
+            <div class="d1-user-card">
+              <div>
+                <div class="d1-user-name">👤 当前登录账号：<strong id="d1-current-user">-</strong></div>
+                <div class="d1-sync-meta" id="d1-last-sync-text">尚未同步</div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-d1-logout">退出登录</button>
+            </div>
+            <div class="sync-btn-row" style="margin-top:14px;">
+              <button class="btn btn-primary" id="btn-d1-sync-now">🔄 立即双向智能合并同步</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 面板 3：本地 JSON 导入导出与重置 -->
+        <div class="sync-panel" id="panel-sync-local">
+          <p class="sync-desc">
+            浏览器本地缓存（<code>localStorage</code>）作为离线加速层与断网缓冲，即使在无网络状态下作答也不会丢失进度，恢复联网后会自动触发合并同步。您也可随时导出完整 JSON 存档文件。
+          </p>
+          <div class="sync-btn-row">
+            <button class="btn btn-secondary" id="btn-export-json">💾 导出学习进度 JSON</button>
+            <button class="btn btn-secondary" id="btn-import-json">📂 导入并合并 JSON</button>
+            <input type="file" id="input-import-json" accept=".json" style="display:none;" />
+          </div>
+          <hr class="divider" />
+          <div class="danger-zone">
+            <div class="danger-title">⚠️ 危险操作区</div>
+            <button class="btn btn-danger" id="btn-reset-progress">🗑️ 清空本地所有学习与答题记录</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据与逻辑脚本 -->
+  <script src="data/handbook_data.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
